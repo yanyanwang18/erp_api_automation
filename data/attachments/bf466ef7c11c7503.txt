@@ -1,0 +1,16 @@
+
+[POST] http://127.0.0.1:8888/api/login -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/customer -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/product -> Status: 200
+
+[GET] http://127.0.0.1:8888/api/inventory/SKU_FIX_257929 -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/sales_order -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/order/76aefcb2/delivery_notice -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/order/76aefcb2/outbound -> Status: 200
+
+[GET] http://127.0.0.1:8888/api/inventory/SKU_FIX_257929 -> Status: 200

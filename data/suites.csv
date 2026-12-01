@@ -1,0 +1,3 @@
+"Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
+"passed","Tue Dec 01 04:15:32 UTC 2026","Tue Dec 01 04:15:32 UTC 2026","12","testcases","test_sales_flow","TestSalesFlow","","","test_normal_outbound_flow","正向流程：销售订单 -> 发货通知单 -> 出库单（验证库存扣减）"
+"passed","Tue Dec 01 04:15:32 UTC 2026","Tue Dec 01 04:15:32 UTC 2026","5","testcases","test_sales_flow","TestSalesFlow","","","test_outbound_insufficient_stock","异常流程：库存不足，无法出库"

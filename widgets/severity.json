@@ -1,0 +1,1 @@
+[{"uid":"a392e150a78d7adb","name":"test_outbound_insufficient_stock","time":{"start":1796098532453,"stop":1796098532458,"duration":5},"status":"passed","severity":"normal"},{"uid":"9b77022e0c806af7","name":"test_normal_outbound_flow","time":{"start":1796098532439,"stop":1796098532451,"duration":12},"status":"passed","severity":"normal"}]
