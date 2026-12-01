@@ -1,0 +1,90 @@
+name: ERP API Automation CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 拉取代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. 安装 Python 环境
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      # 3. 安装项目依赖
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          # 防止 requirements.txt 漏包，这里强行补上测试框架
+          pip install pytest pytest-cov allure-pytest requests flask
+
+      # 4. 安装 Allure 命令行工具 (使用官方原版压缩包，最稳定)
+      - name: Install Allure
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-jre
+          wget https://github.com/allure-framework/allure2/releases/download/2.27.0/allure-2.27.0.tgz
+          tar -zxvf allure-2.27.0.tgz
+          echo "${{ github.workspace }}/allure-2.27.0/bin" >> $GITHUB_PATH
+
+      # 5. 后台启动 Mock 服务 + 运行 Pytest
+      - name: Start Mock Server and Run Tests
+        run: |
+          # 启动 Mock 服务，日志输出到文件，& 表示后台运行
+          python mock_server.py > server.log 2>&1 &
+          # 等待服务启动
+          sleep 5
+          
+          # 运行测试，生成 Allure 数据和覆盖率报告
+          pytest testcases/ --alluredir=allure_results --cov=. --cov-report=html --tb=short
+
+      # 6. 如果测试失败，打印 Mock 服务的日志，方便排查
+      - name: Print Server Log on Failure
+        if: failure()
+        run: cat server.log
+
+      # 7. 生成 Allure HTML 报告
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          if [ -d "allure_results" ]; then
+            allure generate allure_results -o allure-report --clean
+          fi
+
+      # 8. 上传 Allure 报告 (供下载)
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-html-report
+          path: allure-report/
+          overwrite: true
+
+      # 9. 上传覆盖率报告 (供下载)
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-coverage-report
+          path: htmlcov/
+          overwrite: true
+
+      # 10. 自动部署 Allure 报告到 GitHub Pages
+      - name: Deploy to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report
+          publish_branch: gh-pages
