@@ -49,12 +49,47 @@ class TestSalesFlow:
         cust_res = api_client.create_customer("库存不足测试客户")
         real_customer_id = cust_res.json()["data"]["id"]
 
-        # 2. 准备基础商品数据 (库存只有 5)
-        api_client.create_product("SKU_002", stock_qty=5)
+        # 2. 🚨 核心修改：每次生成一个绝对全新的随机 SKU
+        random_sku = f"SKU_ERR_{random.randint(10000, 99999)}"
 
-        # 3. 尝试下单 10 个 (使用真实客户ID)
-        order_res = api_client.create_sales_order(real_customer_id, "SKU_002", qty=10)
+        # 给这个全新的 SKU 设置库存为 5
+        api_client.request("POST", "/api/product", json={"sku": random_sku, "stock": 5})
+
+        # 3. 尝试下单 10 个（使用真实客户ID 和 随机 SKU）
+        order_res = api_client.create_sales_order(real_customer_id, random_sku, qty=10)
 
         # 4. 断言：接口应该拦截，报“库存不足”错误
         assert order_res.json()["code"] == 400
         assert "库存不足" in order_res.json()["message"]
+
+    def test_outbound_wrong_status(self, api_client):
+        """异常场景：未发货通知，直接强行出库应被拦截"""
+        sku = f"SKU_STATUS_{random.randint(10000, 99999)}"
+        api_client.request("POST", "/api/product", json={"sku": sku, "stock": 100})
+        cust = api_client.create_customer("状态测试客户").json()["data"]["id"]
+
+        # 创建订单，但【不】生成发货通知单
+        order_id = api_client.create_sales_order(cust, sku, qty=5).json()["data"]["order_id"]
+
+        # 直接调用出库接口，期望被拦截
+        res = api_client.create_outbound(order_id)
+        assert res.json()["code"] == 400
+        assert "必须先发货通知才能出库" in res.json()["message"]
+
+    def test_inventory_flow_record(self, api_client):
+        """数据校验：出库后，检查库存流水是否正确记录"""
+        sku = f"SKU_FLOW_{random.randint(10000, 99999)}"
+        api_client.request("POST", "/api/product", json={"sku": sku, "stock": 100})
+        cust = api_client.create_customer("流水测试客户").json()["data"]["id"]
+
+        # 走完正向流程
+        order_id = api_client.create_sales_order(cust, sku, qty=10).json()["data"]["order_id"]
+        api_client.create_delivery_notice(order_id)
+        api_client.create_outbound(order_id)
+
+        # 查询流水接口，断言新增了出库记录
+        flows = api_client.request("GET", "/api/inventory_flow").json()["data"]
+        latest_flow = flows[-1]
+        assert latest_flow["sku"] == sku
+        assert latest_flow["type"] == "OUTBOUND"
+        assert latest_flow["qty"] == -10
