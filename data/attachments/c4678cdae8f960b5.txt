@@ -1,0 +1,12 @@
+
+[POST] http://127.0.0.1:8888/api/product -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/customer -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/sales_order -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/order/fa22ffc2/delivery_notice -> Status: 200
+
+[POST] http://127.0.0.1:8888/api/order/fa22ffc2/outbound -> Status: 200
+
+[GET] http://127.0.0.1:8888/api/inventory_flow -> Status: 200

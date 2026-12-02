@@ -1,3 +1,5 @@
 "Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
-"passed","Tue Dec 01 04:15:32 UTC 2026","Tue Dec 01 04:15:32 UTC 2026","12","testcases","test_sales_flow","TestSalesFlow","","","test_normal_outbound_flow","正向流程：销售订单 -> 发货通知单 -> 出库单（验证库存扣减）"
-"passed","Tue Dec 01 04:15:32 UTC 2026","Tue Dec 01 04:15:32 UTC 2026","5","testcases","test_sales_flow","TestSalesFlow","","","test_outbound_insufficient_stock","异常流程：库存不足，无法出库"
+"passed","Wed Dec 02 05:18:43 UTC 2026","Wed Dec 02 05:18:43 UTC 2026","6","testcases","test_sales_flow","TestSalesFlow","","","test_outbound_insufficient_stock","异常流程：库存不足，无法出库"
+"passed","Wed Dec 02 05:18:43 UTC 2026","Wed Dec 02 05:18:43 UTC 2026","24","testcases","test_sales_flow","TestSalesFlow","","","test_normal_outbound_flow","正向流程：销售订单 -> 发货通知单 -> 出库单（验证库存扣减）"
+"passed","Wed Dec 02 05:18:43 UTC 2026","Wed Dec 02 05:18:43 UTC 2026","8","testcases","test_sales_flow","TestSalesFlow","","","test_outbound_wrong_status","异常场景：未发货通知，直接强行出库应被拦截"
+"passed","Wed Dec 02 05:18:43 UTC 2026","Wed Dec 02 05:18:43 UTC 2026","13","testcases","test_sales_flow","TestSalesFlow","","","test_inventory_flow_record","数据校验：出库后，检查库存流水是否正确记录"
